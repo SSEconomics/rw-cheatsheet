@@ -1,0 +1,79 @@
+name: Check random-walk benchmarks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare a draft release after the checks pass
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          if ! command -v Rscript >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends r-base-core
+          fi
+          python3 -m venv "$RUNNER_TEMP/rw"
+          source "$RUNNER_TEMP/rw/bin/activate"
+          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+          python -m pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify the oil example and daily aggregation
+        run: |
+          python examples/oil.py
+          python tests/check.py
+          Rscript examples/oil.R
+          Rscript tests/check.R
+      - name: Check the calculator and theoretical results
+        run: |
+          python tests/browser.py
+          python code/verify.py
+          python code/verify.py --days 63
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Attach the guide, calculator and examples for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(awk -F '"' '/^version: / {print $2}' CITATION.cff)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "A release or tag already exists for $tag."
+            exit 1
+          fi
+          git archive --format=zip --prefix="rw-cheatsheet-$tag/" -o "rw-cheatsheet-$tag.zip" "$GITHUB_SHA"
+          cp docs/index.html Random-Walk-Calculator.html
+          sha256sum Random-Walk-Cheat-Sheet.pdf Random-Walk-Calculator.html "rw-cheatsheet-$tag.zip" > SHA256SUMS
+          gh release create "$tag" --draft --target "$GITHUB_SHA" \
+            --title "Random-Walk Forecasting $tag" \
+            --notes "A two-page guide, offline calculator and reproducible examples in Stata, R and Python. WTI and Brent data use the fixed v2026.12 release." \
+            Random-Walk-Cheat-Sheet.pdf Random-Walk-Calculator.html "rw-cheatsheet-$tag.zip" SHA256SUMS
+          mkdir "$RUNNER_TEMP/downloaded"
+          gh release download "$tag" --dir "$RUNNER_TEMP/downloaded"
+          (cd "$RUNNER_TEMP/downloaded" && sha256sum --check "$GITHUB_WORKSPACE/SHA256SUMS")

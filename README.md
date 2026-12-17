@@ -1,195 +1,165 @@
 # Random-Walk Forecasting: A Cheat Sheet
 
-**The random-walk (RW) null concerns the underlying daily, point-sampled price series** (e.g., stocks or commodities)—**not** averages constructed from it. Test forecasts of averages against the RW implied by the **daily** data.
+[Calculator](https://sseconomics.github.io/rw-cheatsheet/) · [Two-page PDF](Random-Walk-Cheat-Sheet.pdf) · [Stata](examples/oil.do) · [R](examples/oil.R) · [Python](examples/oil.py)
+
+The averaging trap keeps coming back. It is tempting to read a statistically significant result as a new discovery, yet averaging alone can make a daily random walk look predictable ([Working, 1960](https://doi.org/10.2307/1907574)). When you need to forecast the monthly average, **use the last daily price as the benchmark** ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)).
 
 ## 1. Daily prices and point-sampled returns
 
-Let $`P_d`$ be the price at the end of day $`d`$. For a **driftless RW in price levels**:
+Let $`P_d`$ be the price at the end of day $`d`$. Under a **driftless random walk (RW) in price levels**,
 
 ```math
 P_{d+1}=P_d+\varepsilon_{d+1}, \qquad E[\varepsilon_{d+1}\mid\mathcal F_d]=0.
 ```
 
-**Forecast the price level:**
-
-```math
-\boxed{\widehat P_{d+1\mid d}^{RW}=P_d}
-```
-
-**Forecast the exact return**, $`g_{d+1}=P_{d+1}/P_d-1`$:
-
-```math
-\boxed{\widehat g_{d+1\mid d}^{RW}=0}
-```
-
-**Forecast the log return**, $`r_{d+1}=\ln P_{d+1}-\ln P_d`$: 
-
-```math
-\boxed{\widehat r_{d+1\mid d}^{RW}=0}
-```
-**Note:** A zero expected log return requires a driftless random walk in log prices, not price levels.
-
-| Daily target | RW forecast | RW forecast error |
+| Daily target | RW forecast | Forecast error |
 |---|---|---|
 | Level $`P_{d+1}`$ | $`P_d`$ | $`P_{d+1}-P_d`$ |
-| Exact return $`g_{d+1}`$ | $`0`$ | $`g_{d+1}`$ |
-| Log return $`r_{d+1}`$ (log-price RW) | $`0`$ | $`r_{d+1}`$ |
+| Exact return $`g_{d+1}=P_{d+1}/P_d-1`$ | $`0`$ | $`g_{d+1}`$ |
+| Log return $`r_{d+1}=\ln P_{d+1}-\ln P_d`$ | $`0`$ under a **log-price RW** | $`r_{d+1}`$ |
 
-*Example:* If today's price is 100, the price-level RW forecasts **100 tomorrow** and a **0% exact return**. 
-
-**Note:** The same rules apply to point-sampled **end-of-month (EOM)** prices and returns.
+The same rules apply to end-of-month (EOM) observations. A driftless RW in levels does not generally imply zero expected log returns.
 
 ## 2. What should I forecast and evaluate?
 
 | Application | Forecast target | Evaluate |
 |---|---|---|
-| **Finance / trading** | **Point-sampled returns** (daily or end-of-period) | Return forecast errors |
-| **Economics** | **Period-average price levels** | Level forecast errors |
-| **Averages modeled using a growth transformation** | Reconstruct **period-average levels** | Level forecast errors |
+| Financial returns | Returns between two trading dates | Errors in point-sampled returns |
+| Economic costs or revenues tied to an average | Period-average price | Errors in the average level |
+| Model estimated using growth rates | Reconstructed period-average price | Errors in the average level |
 
-- For financial returns:
+- For financial returns
   - **Use the economically relevant price or payoff series** (e.g., account for dividends or futures rolls where appropriate).
   - **Better to evaluate profitability rather than error** using a trading strategy net of transaction costs and report directional accuracy, including positive/negative and extreme/non-extreme movements ([Arain & Snudden, 2026](https://doi.org/10.1002/for.70077)).
 
 > [!WARNING]
-> **Average-to-average returns are rarely the object of interest in finance.**  Moreover, on the RHS they are inefficient and can create apparent predictability.
+> **A month-end signal comes too late to trade at the month’s average.** Using that average as the entry price can turn a loss into a [spurious profit](https://sseconomics.github.io/rw-cheatsheet/).
 
 ## 3. Monthly averages: forecast levels
 
-Let $`\bar P_t`$ be the **average daily price** during month $`t`$ and $`P_t^{EOM}`$ its **last daily price**. Forecasting month $`t+1`$ from the end of month $`t`$, the **daily RW** implies ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)):
+Let $`\bar P_t`$ be the average daily price in month $`t`$ and $`P_t^{EOM}`$ the last daily price. Each future daily price has the same conditional mean. Averaging those forecasts gives the RW forecast of next month’s average ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)).
 
 ```math
 \boxed{\widehat{\bar P}_{t+1\mid t}^{RW}=P_t^{EOM}}
+\qquad
+e_{t+1}^{RW}=\bar P_{t+1}-P_t^{EOM}.
 ```
 
 > [!WARNING]
-> **Not the previous monthly average,** $`\bar P_t`$! The RW forecast uses the **last daily price**. Using $`\bar P_t`$ creates a **straw-man benchmark** and is predictable by construction when daily prices follow a RW.
+> Carrying forward the previous average creates a **straw-man benchmark**. Part of its forecast error is **predictable by construction** because you already know the gap between the close and the average.
 
-| Monthly-average target | RW forecast | RW forecast error |
-|---|---|---|
-| Level $`\bar P_{t+1}`$ | $`P_t^{EOM}`$ | $`\bar P_{t+1}-P_t^{EOM}`$ |
+**Example.** This month’s average is 95 and the last close is 100. Forecast **100** for next month’s average.
 
-*Example:* If $`\bar P_t=95`$ and $`P_t^{EOM}=100`$, the RW forecasts **next month's average at 100**, not 95.
+Use the last price available at the forecast origin. Monthly averages alone cannot recover it.
 
 ## 4. Monthly averages: growth-rate transformations
 
-For **average-to-average growth**, the daily RW benchmark is **not zero**. Use the matching forecast and error ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)):
+Even under the daily RW, expected growth between averages is **5.26%** in this example, since $`100/95-1\approx0.0526`$ ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)).
 
-| Growth target | RW forecast | RW forecast error |
+| Growth target | RW forecast | Forecast error |
 |---|---|---|
-| Exact, $`g_{t+1}^{AA}=\bar P_{t+1}/\bar P_t-1`$ | $`P_t^{EOM}/\bar P_t-1`$ | $`(\bar P_{t+1}-P_t^{EOM})/\bar P_t`$ |
-| Log, $`r_{t+1}^{AA}=\ln\bar P_{t+1}-\ln\bar P_t`$ | $`\ln(P_t^{EOM}/\bar P_t)`$ | $`\ln(\bar P_{t+1}/P_t^{EOM})`$ |
-| **Preferred exact transformation**, $`z_{t+1}=\bar P_{t+1}/P_t^{EOM}-1`$ | **$`0`$** | $`z_{t+1}`$ |
+| $`g_{t+1}^{AA}=\bar P_{t+1}/\bar P_t-1`$ | $`P_t^{EOM}/\bar P_t-1`$ | $`(\bar P_{t+1}-P_t^{EOM})/\bar P_t`$ |
+| $`r_{t+1}^{AA}=\ln(\bar P_{t+1}/\bar P_t)`$ | $`\ln(P_t^{EOM}/\bar P_t)`$ | $`\ln(\bar P_{t+1}/P_t^{EOM})`$ |
+| $`z_{t+1}=\bar P_{t+1}/P_t^{EOM}-1`$ | $`0`$ | $`z_{t+1}`$ |
 
-**Note:** The exact rows assume a driftless RW in price levels. Log rows are exact for a driftless RW in log prices when $`\bar P_t`$ is the geometric average ($`\ln\bar P_t`$ equals the average daily log price); with arithmetic averages they hold to first order.
+> [!WARNING]
+> **A flat price can still produce a rising average.** Forecasting zero growth from 95 ignores the close of 100. The zero-growth benchmark applies when you measure from the close.
 
-If a regression needs a growth-rate transformation, **use growth relative to EOM** ([Benmoussa, Ellwanger & Snudden, 2026](https://doi.org/10.1016/j.ijforecast.2025.02.009)):
+The log row gives the exact conditional mean under a log-price RW with geometric averages. For arithmetic averages it is a first-order approximation.
 
-```math
-\boxed{z_{t+1}=\frac{\bar P_{t+1}}{P_t^{EOM}}-1,\qquad \widehat z_{t+1\mid t}^{RW}=0}
-```
-
-Convert the model forecast **back to a level** before evaluation:
+For a growth regression, **measure growth from the last close** and convert the forecast back to a level before evaluation ([Benmoussa, Ellwanger & Snudden, 2026](https://doi.org/10.1016/j.ijforecast.2025.02.009)).
 
 ```math
-\boxed{\widehat{\bar P}_{t+1\mid t}=P_t^{EOM}(1+\widehat z_{t+1\mid t})}
+\boxed{\widehat z_{t+1\mid t}^{RW}=0}
+\qquad
+\widehat{\bar P}_{t+1\mid t}=P_t^{EOM}(1+\widehat z_{t+1\mid t}).
 ```
-
-In the example above, the daily RW implies **5.26% average-to-average growth** (100/95 − 1), **not 0%**—without any predictability in daily price changes.
 
 ### Multi-step horizons
 
-Forecasting month $`t+h`$ from the end of month $`t`$, the daily RW forecast of **every** future monthly average is $`P_t^{EOM}`$:
-
-| Target at horizon $`h`$ | RW forecast |
-|---|---|
-| Level $`\bar P_{t+h}`$ | $`P_t^{EOM}`$ |
-| Cumulative growth $`\bar P_{t+h}/\bar P_t-1`$ | $`P_t^{EOM}/\bar P_t-1`$ |
-| $`z_{t+h}=\bar P_{t+h}/P_t^{EOM}-1`$ | $`0`$ |
-| Month-over-month log growth $`r_{t+h}^{AA}`$ | $`\ln(P_t^{EOM}/\bar P_t)`$ at $`h=1`$; $`0`$ at $`h\ge2`$ |
-
-The EOM gap enters month-over-month growth at $`h=1`$ only; carrying it into later months is an error. For direction at horizon $`h`$, use $`\mathrm{sgn}(\bar P_{t+h}-P_t^{EOM})`$.
+At any horizon $`h\geq1`$, forecast $`\bar P_{t+h}`$ with $`P_t^{EOM}`$. Cumulative growth from $`\bar P_t`$ still has forecast $`P_t^{EOM}/\bar P_t-1`$. For **month-over-month log growth** under the log convention above, the EOM gap enters only at $`h=1`$. At $`h\geq2`$ the forecast is zero.
 
 ## 5. Directional accuracy: compare against the same last daily price
 
-For a candidate model, compare the sign of its forecasted change with that of the **realized change from the last point-sampled observation** ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
+For a model forecasting the monthly average, compare the predicted and realized changes from the same close ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
 
-| Forecast target | Predicted direction | Realized direction |
-|---|---|---|
-| **Daily / EOM level** | $`\mathrm{sgn}(\widehat P_{d+1\mid d}-P_d)`$ | $`\mathrm{sgn}(P_{d+1}-P_d)`$ |
-| **Next monthly-average level** | $`\mathrm{sgn}(\widehat{\bar P}_{t+1\mid t}-P_t^{EOM})`$ | $`\mathrm{sgn}(\bar P_{t+1}-P_t^{EOM})`$ |
-| **Average-to-EOM exact growth** $`z`$ | $`\mathrm{sgn}(\widehat z_{t+1\mid t})`$ | $`\mathrm{sgn}(z_{t+1})`$ |
+```math
+\operatorname{sgn}(\widehat{\bar P}_{t+h\mid t}-P_t^{EOM})
+\quad\text{and}\quad
+\operatorname{sgn}(\bar P_{t+h}-P_t^{EOM}).
+```
 
-Under the daily RW null, a non-informative *up/down* prediction has an **expected success ratio of 50%** under standard conditions. Measuring direction relative to $`\bar P_t`$ instead can yield **spuriously high success ratios** and false rejections, under a daily RW ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
+A forecast equal to the close makes no up or down call. Exclude ties and report the number scored. With independent, symmetric, continuous daily changes, a call made at month-end has a 50% chance of being right from the close.
+
+**One forecast, two comparisons.** Forecast next month’s average WTI price with the midpoint $`(\bar P_t+P_t^{EOM})/2`$. Keep the same 490 forecasts and realizations.
+
+| Reference price | Relative MSFE | Direction correct |
+|---|---:|---:|
+| Previous average | 0.722 | 72.0% |
+| Last close | **1.198** | **46.7%** |
+
+Relative MSFE divides the model’s mean squared forecast error by the benchmark’s on the same dates. A ratio below one favors the model.
+
+> [!WARNING]
+> **The wrong starting price can inflate directional accuracy.** Here, changing the reference price cuts accuracy from 72.0% to 46.7% without changing a single forecast.
+
+[Reproduce the example](examples/README.md) · [WTI data v2026.12](https://github.com/SSEconomics/backcasted-crude-oil-prices/releases/tag/v2026.12) · February 1986 to November 2026 target months
 
 ## 6. Estimating forecasts of averages
 
-- **Avoid defaulting to lagged average-to-average or EOM returns on the right-hand side** of averaged-price regressions: averaging creates artificial persistence ([Working, 1960](https://doi.org/10.2307/1907574)), while EOM-only data discard within-month information and will be inefficient when the daily process has AR order above one, such as a daily VAR(p) with p > 1.
+Averaging can induce serial correlation in price changes ([Working, 1960](https://doi.org/10.2307/1907574)). Other predictors can inherit this apparent predictability ([Conlon, Cotter & Eyiah-Donkor, 2022](https://doi.org/10.1016/j.jbankfin.2021.106331)).
 
-- Where possible, **use daily data** via **BUMIDAS** ([Lee & Snudden, 2026](http://dx.doi.org/10.2139/ssrn.5312038)) or **bottom-up forecasting** ([Benmoussa, Ellwanger & Snudden, 2026](https://doi.org/10.1016/j.ijforecast.2025.02.009)).
+Sampling only the last day can discard useful information about earlier days. When daily dynamics matter, consider BUMIDAS ([Lee & Snudden, 2026](https://doi.org/10.2139/ssrn.5312038)) or forecast the daily prices and average those forecasts ([Benmoussa, Ellwanger & Snudden, 2026](https://doi.org/10.1016/j.ijforecast.2025.02.009)).
 
+## 7. Common mistakes: what’s wrong with these equations?
 
-## 7. Common mistakes: what's wrong with these equations?
+For the numerical examples, assume $`n=21`$ observations per month and independent Gaussian daily price changes with zero mean and constant variance. [Vary the number of days](https://sseconomics.github.io/rw-cheatsheet/#averaging) or [verify the results](code/verify.py).
 
-Figures below assume a driftless daily RW with $`n=21`$ trading days per month; quarterly values ($`n\approx63`$) are slightly larger.
+**1. Carrying forward the monthly average** $`\widehat{\bar P}_{t+1\mid t}=\bar P_t`$
 
-**1. A no-change forecast of monthly averages**
-
-```math
-\widehat{\bar P}_{t+1\mid t}=\bar P_t
-```
-
-**Actually assumes:** a RW in **monthly averages**, not daily prices. **Problem:** *straw-man benchmark*; spurious forecast gains when a daily RW. The EOM benchmark has about **46% lower MSPE**: $`\mathrm{MSPE}_{EOM}/\mathrm{MSPE}_{\bar P_t}=(n+1)(2n+1)/(2(2n^2+1))\approx0.54`$.
-
-**2. Zero growth between monthly averages**
+This assumes a RW in the averages. Under the daily RW, using the last close reduces one-step MSFE by **46.4%** and mean absolute error (MAE) by **26.8%** relative to the previous average.
 
 ```math
-\widehat g_{t+1\mid t}^{AA}=0
+\frac{\mathrm{MSFE}_{EOM}}{\mathrm{MSFE}_{\bar P}}=\frac{(n+1)(2n+1)}{2(2n^2+1)}\approx0.536.
 ```
 
-**Actually assumes:** no change in successive averages. **Problem:** *straw-man benchmark* with spurious forecast gains when a daily RW; the correct daily RW is $`P_t^{EOM}/\bar P_t-1`$. Same MSPE penalty as Mistake 1: both forecast errors are the Mistake 1 errors divided by $`\bar P_t`$.
+**2. Forecasting zero growth between averages** $`\widehat g_{t+1\mid t}^{AA}=0`$
 
-**3. No change in returns**
+This repeats mistake 1 in percentage terms. The forecast for average-to-average growth is the known gap $`P_t^{EOM}/\bar P_t-1`$. Zero is the benchmark for $`z_{t+1}`$.
+
+**3. Carrying forward the last log return** $`\widehat r_{t+1\mid t}=r_t`$
+
+This assumes a RW in returns. A driftless RW in log prices implies a forecast of **zero**. Repeating the last return **doubles MSFE** when successive log returns are independent with equal variance and zero mean.
+
+**4. Measuring direction from the previous average** $`\operatorname{sgn}(\bar P_{t+1}-\bar P_t)`$
+
+The midpoint forecast in Section 5 gets **73.9%** of directions right from the previous average and **50%** from the close under the stated assumptions ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
+
+**5. Rejecting the daily RW because lagged average growth is significant**
 
 ```math
-\widehat r_{t+1\mid t}=r_t
+g_{t+1}^{AA}=\alpha+\beta g_t^{AA}+u_{t+1}.
 ```
 
-**Actually assumes:** returns themselves follow a RW. **Problem:** *straw-man benchmark* for a RW in prices as this is **VERY** easy to beat: it doubles the MSPE of the zero-return forecast for point-sampled returns, and for average-to-average returns it has about **2.8 times** the MSPE of the EOM benchmark.
+> [!WARNING]
+> **A significant lag can be an artifact of averaging.** Before rejecting the daily RW, check whether lagged growth still helps once you include the month-end gap.
 
-**4. Measuring the direction of an average relative to the previous average**
+Even with independent daily changes, consecutive changes in monthly averages have a correlation of about **0.25** ([Working, 1960](https://doi.org/10.2307/1907574)). The exact expression $`(n^2-1)/[2(2n^2+1)]`$ applies to differences. Percentage growth rates have varying denominators.
+
+Under the daily RW, the EOM gap predicts growth one-for-one and lagged growth adds nothing. **Test these restrictions jointly** ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)).
 
 ```math
-\mathrm{sgn}(\bar P_{t+1}-\bar P_t)
+g_{t+1}^{AA}=\alpha+\beta_1\left(\frac{P_t^{EOM}}{\bar P_t}-1\right)+\beta_2 g_t^{AA}+u_{t+1},
+\qquad H_0:(\alpha,\beta_1,\beta_2)=(0,1,0).
 ```
 
-**Actually measures:** average-to-average direction. **Problem:** *spurious directional accuracy* under a daily RW: the RW's own call, $`\mathrm{sgn}(P_t^{EOM}-\bar P_t)`$, is right about **74%** of the time. Instead use $`\mathrm{sgn}(\bar P_{t+1}-P_t^{EOM})`$ ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
-
-**Timing:** Only use observations available at the forecast origin. $`P_t^{EOM}`$ must be the **last available daily price** and consistent with the averaged series. If it is unavailable, monthly averages alone cannot construct this daily-RW benchmark: the optimal forecast from averages alone improves on the AA no-change by only about 7% in MSPE, versus 46% for EOM, which makes the case for daily data.
-
-**5. Rejecting the daily RW because average changes are predictable**
+Alternatively, model growth relative to the close ([Benmoussa, Ellwanger & Snudden, 2026](https://doi.org/10.1016/j.ijforecast.2025.02.009)).
 
 ```math
-g_{t+1}^{AA}=\alpha+\beta g_t^{AA}+u_{t+1},\qquad \beta\ne0
+z_{t+1}=\alpha+\beta z_t+u_{t+1},\qquad H_0:(\alpha,\beta)=(0,0).
 ```
 
-**Problem 1:** Averaging creates serial correlation even under a daily RW, so under the null $`\beta=(n^2-1)/(2(2n^2+1))\approx0.25`$ ([Working, 1960](https://doi.org/10.2307/1907574)). A significant $`\beta`$ is *spurious predictability*, not evidence against the daily RW. 
-
-**Problem 2:** Other predictors of average returns can inherit the bias; for oil, the predictability vanishes with EOM prices ([Conlon, Cotter & Eyiah-Donkor, 2022](https://doi.org/10.1016/j.jbankfin.2021.106331)).
-
-**Traditional fix:** EOM sampling, which avoids both problems but stops forecasting the average.
-
-**Key insight 1 ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)):** Keep forecasting the average (levels or growth rates), but test against the **last daily price**. The test above omits the EOM gap, which the daily RW says predicts average growth one-for-one; once it is included, lagged growth adds nothing:
-
-```math
-g_{t+1}^{AA}=\alpha+\beta_1\left(\frac{P_t^{EOM}}{\bar P_t}-1\right)+\beta_2 g_t^{AA}+u_{t+1},\qquad H_0:\ \alpha=0,\ \beta_1=1,\ \beta_2=0
-```
-
-**Key insight 2 ([Benmoussa, Ellwanger & Snudden, 2026](https://doi.org/10.1016/j.ijforecast.2025.02.009)):** Model growth relative to EOM ($`z_{t+1}`$), which imposes $`\beta_1=1`$. Any predictor known at the end of month $`t`$ can then replace $`z_t`$ without spurious predictability:
-
-```math
-z_{t+1}=\alpha+\beta z_t+u_{t+1},\qquad H_0:\ \alpha=\beta=0
-```
+[Run these diagnostics in Stata, R or Python](examples/README.md#one-step-diagnostics).
 
 ### References
 
@@ -197,6 +167,8 @@ z_{t+1}=\alpha+\beta z_t+u_{t+1},\qquad H_0:\ \alpha=\beta=0
 - [Benmoussa, Ellwanger & Snudden (2026)](https://doi.org/10.1016/j.ijforecast.2025.02.009), *International Journal of Forecasting*, 42(1), 281–295.
 - [Conlon, Cotter & Eyiah-Donkor (2022)](https://doi.org/10.1016/j.jbankfin.2021.106331), *Journal of Banking & Finance*, 134, 106331.
 - [Ellwanger & Snudden (2023)](https://doi.org/10.1016/j.jbankfin.2023.106962), *Journal of Banking & Finance*, 154, 106962.
-- [Lee & Snudden (2026)](http://dx.doi.org/10.2139/ssrn.5312038), working paper, SSRN.
-- [McCarthy & Snudden (2026)](https://doi.org/10.1080/00036846.2025.2564464), *Applied Economics*, 58(51), 11276-11291.
+- [Lee & Snudden (2026)](https://doi.org/10.2139/ssrn.5312038), working paper, SSRN.
+- [McCarthy & Snudden (2026)](https://doi.org/10.1080/00036846.2025.2564464), *Applied Economics*, 58(51), 11276–11291.
 - [Working (1960)](https://doi.org/10.2307/1907574), *Econometrica*, 28(4), 916–918.
+
+Stephen Snudden (2026). *Random-Walk Forecasting: A Cheat Sheet*. [Citation](CITATION.cff) · [License](LICENSE)

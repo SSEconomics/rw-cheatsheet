@@ -1,0 +1,79 @@
+cff-version: 1.2.0
+message: "Cite the guide for the code and the relevant article for the method."
+title: "Random-Walk Forecasting: A Cheat Sheet"
+abstract: "Random-walk benchmarks for price levels, returns and period averages. Includes a two-page guide, an interactive illustration and forecast scoring in Stata, R and Python."
+type: software
+authors:
+  - family-names: Snudden
+    given-names: Stephen
+    website: "https://stephensnudden.com"
+repository-code: "https://github.com/SSEconomics/rw-cheatsheet"
+url: "https://github.com/SSEconomics/rw-cheatsheet"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+date-released: "2026-12-17"
+keywords:
+  - forecasting
+  - random walk
+  - no-change forecast
+  - temporal aggregation
+  - period averages
+  - forecast evaluation
+  - directional accuracy
+references:
+  - type: article
+    authors:
+      - family-names: Ellwanger
+        given-names: Reinhard
+      - family-names: Snudden
+        given-names: Stephen
+    title: "Forecasts of the Real Price of Oil Revisited: Do they Beat the Random Walk?"
+    journal: "Journal of Banking & Finance"
+    volume: 154
+    start: "106962"
+    year: 2023
+    doi: "10.1016/j.jbankfin.2023.106962"
+  - type: article
+    authors:
+      - family-names: Benmoussa
+        given-names: Amor Aniss
+      - family-names: Ellwanger
+        given-names: Reinhard
+      - family-names: Snudden
+        given-names: Stephen
+    title: "Carpe Diem: Can daily oil prices improve model-based forecasts of the real price of crude oil?"
+    journal: "International Journal of Forecasting"
+    volume: 42
+    issue: 1
+    start: "281"
+    end: "295"
+    year: 2026
+    doi: "10.1016/j.ijforecast.2025.02.009"
+  - type: article
+    authors:
+      - family-names: McCarthy
+        given-names: Martin
+      - family-names: Snudden
+        given-names: Stephen
+    title: "Predictable by Construction: Assessing Forecast Directional Accuracy of Temporal Aggregates"
+    journal: "Applied Economics"
+    volume: 58
+    issue: 51
+    start: "11276"
+    end: "11291"
+    year: 2026
+    doi: "10.1080/00036846.2025.2564464"
+  - type: article
+    authors:
+      - family-names: Working
+        given-names: Holbrook
+    title: "Note on the Correlation of First Differences of Averages in a Random Chain"
+    journal: "Econometrica"
+    volume: 28
+    issue: 4
+    start: "916"
+    end: "918"
+    year: 1960
+    doi: "10.2307/1907574"

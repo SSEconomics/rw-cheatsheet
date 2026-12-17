@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spurious Forecast Gains and Profits | Stephen Snudden</title>
+<meta name="description" content="How averaging a daily random walk can inflate directional accuracy and trading profits. Compare the same trade at two entry prices.">
+<style>
+:root{--ink:#152f44;--mid:#455f70;--rule:#ccd9de;--teal:#00645d;--rust:#96401a;--pale:#eaf5f1;--sand:#fff3e8}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1000px;padding:18px 34px 32px;color:var(--ink);background:white;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,footer,nav,.presets,label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+header{border-top:3px solid var(--teal);padding-top:12px;font-size:13px}
+header span{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--teal)}
+h1,h2{text-wrap:balance;font:normal clamp(29px,3.55vw,35px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.6px;margin:20px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.25px}
+p{margin:6px 0;color:var(--mid)}
+strong{font-weight:650;color:var(--ink)}
+a,button{color:var(--teal);text-underline-offset:3px}
+button{font:inherit;cursor:pointer;background:none;border:none;padding:0;text-decoration:underline}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #367ab2;outline-offset:3px}
+.intro{max-width:890px;font-size:17px}
+.intro strong{font-weight:700}
+#averaging{scroll-margin-top:15px}
+.controls{display:grid;grid-template-columns:1.14fr 1fr 1fr;gap:29px;margin:20px 0 18px;padding:14px 18px;background:#f3f7f8;border-block:1px solid #e1e9eb}
+.control{min-width:0}
+label{font-size:14px;line-height:1.25;gap:4px;font-weight:600}
+output{color:var(--teal);font-size:18px;font-weight:700}
+input[type=range]{width:100%;display:block;height:26px;margin:4px 0;accent-color:var(--teal);cursor:pointer}
+.presets{gap:4px;justify-content:flex-start;font-size:12px}
+.presets button{border-radius:4px;border:1px solid #b6cbd0;padding:2px 10px;line-height:1.45;text-decoration:none;background:#fff;color:var(--ink)}
+.presets button:hover{border-color:var(--teal)}
+.presets button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.hint,.note,footer{font-size:13px;color:var(--mid)}
+.hint{line-height:1.35;display:block}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px}
+th,td{padding:7px 16px;border-bottom:1px solid var(--rule);vertical-align:middle;text-align:left}
+tr>*:first-child{width:32%;padding-left:0}
+tr>*:nth-child(2){background:var(--sand);color:var(--rust)}
+tr>*:nth-child(3){background:var(--pale);color:var(--teal)}
+thead th{font-weight:700}
+th small{display:block;font-size:13px;font-weight:400;color:var(--mid)}
+tbody th{font-weight:550}
+td{font-size:21px;font-weight:550}
+.rate{display:flex;align-items:center;gap:13px}
+.rate b{font-size:28px;letter-spacing:-.5px;font-weight:650}
+.track{position:relative;flex:1;background:#fff;height:9px;box-shadow:0 0 0 1px #00000010}
+.track i{display:block;background:currentColor;height:100%}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#22384699}
+#outcomes tr:last-child td{font-weight:700}
+.implication{margin:16px 0 8px;padding:0 0 0 14px;border-left:3px solid var(--rust);color:var(--ink);font-size:16px}
+section{margin-top:22px;padding-top:17px;border-top:1px solid var(--rule)}
+.note{font-size:14px;margin-top:10px}
+#history{font-size:14px;margin:12px 0 10px}
+#history td{font-size:16px}
+footer{justify-content:flex-start;border-top:1px solid var(--rule);margin-top:18px;padding-top:13px}
+footer a:last-child{margin-left:auto}
+@media(max-width:830px){.controls{gap:15px;padding:12px}.presets button{padding:3px 8px}body{padding:14px 19px}.rate b{font-size:24px}.hint{font-size:12px}.control label{font-size:13px}}
+@media(max-width:710px){
+.controls{grid-template-columns:1fr 1fr;gap:10px 20px}.control:first-child{grid-column:1/-1;display:grid;align-items:center;grid-template-columns:auto 1fr;gap:0 15px}
+.control:first-child .presets{grid-column:2}.presets button{padding:3px 10px}
+th,td{padding:8px 10px}.rate{gap:7px}.rate b{font-size:22px}.track{height:7px}.control label{font-size:14px}
+}
+@media(max-width:545px){
+body{padding:12px 15px 24px;font-size:15px}header{gap:8px;padding-top:9px}header span{font-size:10px;letter-spacing:1px}
+nav{gap:15px}h1{margin-top:14px;font-size:29px}h2{font-size:22px}.intro,.implication{font-size:15px}
+.controls{padding:10px 11px;margin:14px 0;gap:9px 16px}.control:first-child{grid-template-columns:1fr;gap:1px}.control:first-child .presets{grid-column:1;justify-content:space-between}
+.presets button{padding:4px 8px;flex:1}.control label{font-size:13px}.control:not(:first-child) label{align-items:flex-start;flex-direction:column;gap:2px}
+input[type=range]{margin:2px 0;height:24px}output{font-size:17px}
+table,#history{font-size:13px;line-height:1.3}th,td{padding:9px 7px}th small{font-size:11px;margin-top:3px}
+td{font-size:18px}.rate{display:block}.rate b{font-size:21px}.track{margin:7px 0 4px}
+.note{font-size:13px}.implication{padding-left:10px}#history td{font-size:15px}footer a:last-child{margin-left:0}}
+@media(max-width:355px){body{padding:10px}th,td{padding:8px 5px}.control label{font-size:12px}.controls{gap:10px}.hint{font-size:11px}}
+.commands{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px 14px;align-items:center;font-size:14px;margin:12px 0}
+.commands code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f8;padding:8px 12px;user-select:all}
+@media(max-width:560px){.commands{grid-template-columns:1fr;gap:5px}.commands code{font-size:13px;margin-bottom:6px}}
+</style>
+</head>
+<body>
+<header><span>Stephen Snudden &nbsp; / &nbsp; Random-walk forecasting</span>
+<nav><a id="guide" href="https://github.com/SSEconomics/rw-cheatsheet/blob/main/Random-Walk-Cheat-Sheet.pdf">PDF</a><a id="code" href="https://github.com/SSEconomics/rw-cheatsheet/tree/main/examples">Stata, R &amp; Python</a><button id="reset">Reset</button></nav></header>
+<main>
+<h1 id="averaging">Spurious Forecast Gains and Profits</h1>
+<p class="intro">How can a strategy get nearly 75% of calls right when daily price changes are unpredictable?</p>
+<p><strong>The rule.</strong> Go long one unit if the close is above the average and short if below. Exit in equal daily amounts next period. Each price serves as both the forecast of the next average and the assumed entry price.</p>
+<noscript>The table shows the default 21-day example. Enable JavaScript to change the assumptions.</noscript>
+<div class="controls" role="group" aria-label="Random walk and trading assumptions">
+<div class="control">
+<label for="days">Trading days per period <output id="n" for="days">21</output></label>
+<input type="range" min="2" max="252" value="21" id="days">
+<div class="presets" aria-label="Common period lengths"><button data-days="5">5</button><button data-days="21" aria-pressed="true">21</button><button data-days="63">63</button><button data-days="252">252</button></div>
+</div>
+<div class="control"><label for="sigma">Daily volatility <output for="sigma" id="vol">$1.00</output></label>
+<input type="range" min="0.10" max="5" step="0.10" value="1" id="sigma" aria-describedby="volUnit">
+<span class="hint" id="volUnit">Standard deviation of daily price changes</span></div>
+<div class="control"><label for="cost">Trading cost <output for="cost" id="fee">$0.10</output></label>
+<input type="range" min="0" max="1" step="0.01" value="0.10" id="cost" aria-describedby="feeUnit">
+<span class="hint" id="feeUnit">Total cost to enter and exit one unit</span></div></div>
+<table aria-label="Expected errors when forecasting the next average, directional accuracy and profit per trade" id="outcomes">
+<thead><tr><th scope="col">Expected result</th><th scope="col">Past average<small>Unavailable at entry</small></th><th scope="col">Last close<small>Assumed entry price</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">MSFE ($²)<small>Mean squared forecast error</small></th><td id="avgMSFE">14.02</td><td id="closeMSFE">7.51</td></tr>
+<tr><th scope="row">MAE<small>Mean absolute error</small></th><td id="avgMAE">$2.99</td><td id="closeMAE">$2.19</td></tr>
+<tr><th scope="row">Direction correct</th>
+<td><div class="rate"><b id="hit">73.9%</b><div class="track" aria-hidden="true"><i id="bar" style="width:73.86%"></i></div></div></td>
+<td><div class="rate"><b id="fairHit">50.0%</b><div class="track" aria-hidden="true"><i style="width:50%"></i></div></div></td></tr>
+<tr><th scope="row">Gross profit</th><td id="gross">+$2.04</td><td id="fairGross">$0.00</td></tr>
+<tr><th scope="row">Profit after costs</th><td id="net">+$1.94</td><td id="fairNet">−$0.10</td></tr>
+</tbody>
+</table>
+<p class="implication" aria-live="polite" id="effect"><strong>Using the past average adds 23.9 percentage points to directional accuracy and $2.04 per trade.</strong> Using the earlier average gives the trader the benefit of a price move that was already known when the signal arrived.</p>
+<p class="note">Prices follow a driftless random walk with independent Gaussian daily changes of constant variance. Each period has the same length. Accuracy measures the sign of the price change before costs.</p>
+<section><h2>How a loss becomes a profit</h2>
+<p>A month averages <strong>$95</strong> and closes at <strong>$100</strong>, so the rule goes long. Next month averages <strong>$99</strong>. A backtest that buys at $95 reports a $4 gain. Buying at $100 gives a $1 loss before costs.</p>
+<p><strong>For trading,</strong> use the price available when the signal can be acted on. As the period gets longer, apparent accuracy approaches 75%. The chance of a correct call from the close stays at 50%.</p>
+<p><strong>For forecasting an average,</strong> keep the average as the target. <span id="msfe">With 21 days per period, using the last close instead of the past average reduces MSFE by 46.4% and MAE by 26.8%.</span> This gain follows from averaging alone.</p>
+</section>
+<section><h2>The same trading rule applied to WTI</h2>
+<p>The two columns use the same 490 monthly signals. These historical results are independent of the sliders.</p>
+<table id="history" aria-label="Historical WTI price illustration, February 1986 through November 2026">
+<thead><tr><th scope="col">WTI crude oil</th><th scope="col">Past average</th><th scope="col">Last close</th></tr></thead>
+<tbody>
+<tr><th scope="row">Direction correct</th><td>72.0% <small>(353/490)</small></td><td>53.3% <small>(261/490)</small></td></tr>
+<tr><th scope="row">Mean gross profit <small>Per barrel</small></th><td>+$2.23</td><td>+$0.37</td></tr>
+</tbody></table>
+<p class="note">Using the past average adds <strong>$1.86 per barrel</strong> to the measured gain. This spot-price illustration assumes execution at the quoted prices and excludes costs. It does not establish a profitable trading strategy.</p>
+<p class="note">The cheat sheet’s midpoint forecast gives 46.7% from the close because it reverses the call when the reference price changes. Here the call stays fixed.</p>
+<p class="note">Target months run from February 1986 to November 2026. <a href="https://github.com/SSEconomics/backcasted-crude-oil-prices/releases/tag/v2026.12">WTI data v2026.12</a> · <a id="verify" href="https://github.com/SSEconomics/rw-cheatsheet/blob/main/code/verify.py">Reproduce the results</a></p>
+</section>
+<section id="replicate">
+<h2>Reproduce these settings</h2>
+<p class="note">Use the commands below after loading the functions in the linked example. The numbers follow the sliders.</p>
+<div class="commands">
+<a href="https://github.com/SSEconomics/rw-cheatsheet/blob/main/examples/oil.do">Stata</a>
+<code id="stataCommand">rwcalc, days(21) sigma(1.00) cost(0.10)</code>
+<span><a href="https://github.com/SSEconomics/rw-cheatsheet/blob/main/examples/oil.R">R</a> &amp; <a href="https://github.com/SSEconomics/rw-cheatsheet/blob/main/examples/oil.py">Python</a></span>
+<code id="rpCommand">rw_calculator(days=21, sigma=1.00, cost=0.10)</code>
+</div>
+</section></main>
+<footer><a href="https://doi.org/10.1016/j.jbankfin.2023.106962">Ellwanger &amp; Snudden (2023)</a><a href="https://doi.org/10.1080/00036846.2025.2564464">McCarthy &amp; Snudden (2026)</a><a href="https://github.com/SSEconomics/rw-cheatsheet">Full cheat sheet</a></footer>
+<script>
+// 1. Expected results under a daily random walk.
+// n is trading days per period. sigma and cost are dollars per unit.
+function calculator(n, sigma, cost) {
+  // Gap = close minus current average. News = next average minus close.
+  const varGap  = sigma**2 * (n - 1) * (2*n - 1) / (6*n);
+  const varNews = sigma**2 * (n + 1) * (2*n + 1) / (6*n);
+
+  // The forecast errors are gap + news and news, respectively.
+  const avgMSFE = varGap + varNews;
+  const closeMSFE = varNews;
+  const avgMAE = Math.sqrt(2 * avgMSFE / Math.PI);
+  const closeMAE = Math.sqrt(2 * closeMSFE / Math.PI);
+
+  // A backtest that enters at the past average adds the absolute gap to profit.
+  const share = varGap / avgMSFE;
+  const hitRate = 0.5 + Math.asin(Math.sqrt(share)) / Math.PI;
+  const gross = Math.sqrt(2 * varGap / Math.PI);
+
+  return {
+    avgMSFE, closeMSFE, avgMAE, closeMAE, hitRate, gross,
+    net: gross - cost,
+    closeNet: -cost,
+    msfeGain: share,
+    maeGain: 1 - closeMAE / avgMAE
+  };
+}
+
+// 2. Show the results. Round only for display.
+const element = id => document.getElementById(id);
+const write = (id, value) => { element(id).textContent = value; };
+const percent = value => (100 * value).toFixed(1) + "%";
+const dollars = value => "$" + Math.abs(value).toFixed(2);
+
+function signedDollars(value) {
+  if (Math.abs(value) < 0.005) return "$0.00";
+  return (value < 0 ? "−" : "+") + dollars(value);
+}
+
+function update() {
+  const n = element("days").valueAsNumber;
+  const sigma = element("sigma").valueAsNumber;
+  const cost = element("cost").valueAsNumber;
+  const result = calculator(n, sigma, cost);
+
+  write("n", n);
+  write("vol", dollars(sigma));
+  write("fee", dollars(cost));
+  element("sigma").setAttribute("aria-valuetext", dollars(sigma));
+  element("cost").setAttribute("aria-valuetext", dollars(cost));
+
+  const digits = {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: result.avgMSFE < 0.1 ? 4 : 2
+  };
+  write("avgMSFE", result.avgMSFE.toLocaleString("en-US", digits));
+  write("closeMSFE", result.closeMSFE.toLocaleString("en-US", digits));
+  write("avgMAE", dollars(result.avgMAE));
+  write("closeMAE", dollars(result.closeMAE));
+  write("hit", percent(result.hitRate));
+  element("bar").style.width = 100 * result.hitRate + "%";
+  write("gross", signedDollars(result.gross));
+  write("net", signedDollars(result.net));
+  write("fairNet", signedDollars(result.closeNet));
+
+  const extraHits = (100 * (result.hitRate - 0.5)).toFixed(1);
+  const headline = document.createElement("strong");
+  headline.textContent = "Using the past average adds " + extraHits +
+    " percentage points to directional accuracy and " + dollars(result.gross) + " per trade. ";
+  const ending = cost === 0
+    ? "At the close, the expected profit is zero."
+    : "At the close, the expected loss equals the " + dollars(cost) + " trading cost.";
+  element("effect").replaceChildren(headline,
+    "It credits the trader with a price move that happened before the signal. " + ending);
+  write("msfe", "With " + n + " days per period, using the last close instead of the past average " +
+    "reduces MSFE by " + percent(result.msfeGain) + " and MAE by " + percent(result.maeGain) + ".");
+
+  // Keep the replication commands in sync with the three sliders.
+  write("stataCommand", "rwcalc, days(" + n + ") sigma(" + sigma.toFixed(2) +
+    ") cost(" + cost.toFixed(2) + ")");
+  write("rpCommand", "rw_calculator(days=" + n + ", sigma=" + sigma.toFixed(2) +
+    ", cost=" + cost.toFixed(2) + ")");
+
+  for (const button of document.querySelectorAll("[data-days]")) {
+    button.setAttribute("aria-pressed", Number(button.dataset.days) === n);
+  }
+}
+
+// 3. Change settings or return to the monthly example.
+const inputs = ["days", "sigma", "cost"];
+for (const id of inputs) {
+  element(id).addEventListener("input", update);
+}
+for (const button of document.querySelectorAll("[data-days]")) {
+  button.onclick = () => {
+    element("days").value = button.dataset.days;
+    update();
+  };
+}
+element("reset").onclick = () => {
+  for (const id of inputs) element(id).value = element(id).defaultValue;
+  update();
+};
+update();
+</script>
+</body>
+</html>

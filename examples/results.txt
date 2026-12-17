@@ -1,0 +1,43 @@
+1. Daily random walk, 21 trading days
+                   Past average     Last close
+MSFE                    14.0159         7.5079
+MAE                      2.9871         2.1863
+Direction_pct           73.8635        50.0000
+Gross                    2.0355         0.0000
+Net                      1.9355        -0.1000
+Error reduction from the close   MSFE 46.4%   MAE 26.8%
+Past average minus close   Direction +23.9 pp   Gross profit +2.04
+
+2. WTI - Same trade, two entry prices
+                   Past average     Last close
+MSFE                    24.5007        14.7688
+MAE                      3.2625         2.5022
+Direction_pct           72.0408        53.2653
+Gross                    2.2278         0.3688
+Net                      2.1278         0.2688
+Trades                      490            490
+Hits                        353            261
+Calls                       490            490
+Error reduction from the close   MSFE 39.7%   MAE 23.3%
+Past average minus close   Direction +18.8 pp   Gross profit +1.86
+
+3. WTI - Midpoint forecast
+avg   N = 490   Relative MSFE = 0.7219   Relative MAE = 0.8386   MDA = 72.04% (353/490)
+eop   N = 490   Relative MSFE = 1.1976   Relative MAE = 1.0934   MDA = 46.73% (229/490)
+
+2. BRENT - Same trade, two entry prices
+                   Past average     Last close
+MSFE                    31.5545        20.1216
+MAE                      3.6238         2.7899
+Direction_pct           73.8854        57.3561
+Gross                    2.3842         0.4479
+Net                      2.2842         0.3479
+Trades                      471            471
+Hits                        348            269
+Calls                       471            469
+Error reduction from the close   MSFE 36.2%   MAE 23.0%
+Past average minus close   Direction +16.5 pp   Gross profit +1.94
+
+3. BRENT - Midpoint forecast
+avg   N = 473   Relative MSFE = 0.7414   Relative MAE = 0.8401   MDA = 73.89% (348/471)
+eop   N = 473   Relative MSFE = 1.1627   Relative MAE = 1.0912   MDA = 42.64% (200/469)
