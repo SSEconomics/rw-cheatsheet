@@ -84,9 +84,9 @@ At any horizon $`h\geq1`$, forecast $`\bar P_{t+h}`$ with $`P_t^{EOM}`$. Cumulat
 For a model forecasting the monthly average, compare the predicted and realized changes from the same close ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
 
 ```math
-\operatorname{sgn}(\widehat{\bar P}_{t+h\mid t}-P_t^{EOM})
+\mathrm{sgn}(\widehat{\bar P}_{t+h\mid t}-P_t^{EOM})
 \quad\text{and}\quad
-\operatorname{sgn}(\bar P_{t+h}-P_t^{EOM}).
+\mathrm{sgn}(\bar P_{t+h}-P_t^{EOM}).
 ```
 
 A forecast equal to the close makes no up or down call. Exclude ties and report the number scored. With independent, symmetric, continuous daily changes, a call made at month-end has a 50% chance of being right from the close.
@@ -131,7 +131,7 @@ This repeats mistake 1 in percentage terms. The forecast for average-to-average 
 
 This assumes a RW in returns. A driftless RW in log prices implies a forecast of **zero**. Repeating the last return **doubles MSFE** when successive log returns are independent with equal variance and zero mean.
 
-**4. Measuring direction from the previous average** $`\operatorname{sgn}(\bar P_{t+1}-\bar P_t)`$
+**4. Measuring direction from the previous average** $`\mathrm{sgn}(\bar P_{t+1}-\bar P_t)`$
 
 The midpoint forecast in Section 5 gets **73.9%** of directions right from the previous average and **50%** from the close under the stated assumptions ([McCarthy & Snudden, 2026](https://doi.org/10.1080/00036846.2025.2564464)).
 
