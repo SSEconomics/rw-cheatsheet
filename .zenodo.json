@@ -1,0 +1,23 @@
+{
+  "title": "Random-Walk Forecasting: A Cheat Sheet",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Snudden, Stephen",
+      "orcid": "0000-0002-4033-3235",
+      "affiliation": "Wilfrid Laurier University"
+    }
+  ],
+  "description": "Random-walk benchmarks for price levels, returns and period averages. Includes a two-page guide, an interactive illustration and forecast scoring in Stata, R and Python.",
+  "keywords": [
+    "forecasting",
+    "random walk",
+    "no-change forecast",
+    "temporal aggregation",
+    "period averages",
+    "forecast evaluation",
+    "directional accuracy"
+  ],
+  "license": "other-open",
+  "notes": "The code is licensed under MIT. The guide, figures, teaching text and example oil data are licensed under CC BY 4.0. Cite the guide and the relevant research article for the method."
+}

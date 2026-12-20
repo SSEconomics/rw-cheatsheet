@@ -7,13 +7,14 @@ authors:
   - family-names: Snudden
     given-names: Stephen
     website: "https://stephensnudden.com"
+    orcid: "https://orcid.org/0000-0002-4033-3235"
 repository-code: "https://github.com/SSEconomics/rw-cheatsheet"
 url: "https://github.com/SSEconomics/rw-cheatsheet"
-version: "1.0.0"
+version: "1.0.1"
 license:
   - MIT
   - CC-BY-4.0
-date-released: "2026-12-17"
+date-released: "2026-12-20"
 keywords:
   - forecasting
   - random walk
