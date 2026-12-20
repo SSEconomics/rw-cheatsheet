@@ -11,6 +11,8 @@ authors:
 repository-code: "https://github.com/SSEconomics/rw-cheatsheet"
 url: "https://github.com/SSEconomics/rw-cheatsheet"
 version: "1.0.1"
+doi: "10.5281/zenodo.25465621"
+commit: "68f238717a16dbe2923d233d2cbac31fbdbbb436"
 license:
   - MIT
   - CC-BY-4.0

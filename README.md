@@ -1,5 +1,7 @@
 # Random-Walk Forecasting: A Cheat Sheet
 
+[![Zenodo DOI for all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25465620.svg)](https://doi.org/10.5281/zenodo.25465620)
+
 [Calculator](https://sseconomics.github.io/rw-cheatsheet/) · [Two-page PDF](Random-Walk-Cheat-Sheet.pdf) · [Stata](examples/oil.do) · [R](examples/oil.R) · [Python](examples/oil.py)
 
 The averaging trap keeps coming back. It is tempting to read a statistically significant result as a new discovery, yet averaging alone can make a daily random walk look predictable ([Working, 1960](https://doi.org/10.2307/1907574)). When you need to forecast the monthly average, **use the last daily price as the benchmark** ([Ellwanger & Snudden, 2023](https://doi.org/10.1016/j.jbankfin.2023.106962)).
@@ -171,4 +173,4 @@ z_{t+1}=\alpha+\beta z_t+u_{t+1},\qquad H_0:(\alpha,\beta)=(0,0).
 - [McCarthy & Snudden (2026)](https://doi.org/10.1080/00036846.2025.2564464), *Applied Economics*, 58(51), 11276–11291.
 - [Working (1960)](https://doi.org/10.2307/1907574), *Econometrica*, 28(4), 916–918.
 
-Stephen Snudden (2026). *Random-Walk Forecasting: A Cheat Sheet*. [Citation](CITATION.cff) · [License](LICENSE)
+Stephen Snudden (2026). *Random-Walk Forecasting: A Cheat Sheet* ([v1.0.1](https://github.com/SSEconomics/rw-cheatsheet/releases/tag/v1.0.1)) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25465621> · [Citation file](CITATION.cff) · [License](LICENSE)
